@@ -1,7 +1,5 @@
 package com.premier.premier_project.player.DTO;
 
-import com.premier.premier_project.player.Player;
-
 public class PlayerUpdateDTO {
     private String playerName;
     private String nation;
