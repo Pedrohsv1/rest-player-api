@@ -1,12 +1,13 @@
 package com.premier.premier_project.player;
 
+import com.premier.premier_project.player.DTO.PlayerCreateDTO;
+import com.premier.premier_project.player.DTO.PlayerUpdateDTO;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 public class PlayerService {
@@ -27,11 +28,26 @@ public class PlayerService {
         return playerRepository.searchPlayers(team, name, position, nation);
     }
 
-    public Player addPlayer(Player player) {
+    public Player addPlayer(PlayerCreateDTO dto) {
+
+        Player player = new Player();
+
+        player.setPlayerName(dto.getPlayerName());
+        player.setNation(dto.getNation());
+        player.setAge(dto.getAge());
+        player.setMatchesPlayed(dto.getMatchesPlayed());
+        player.setStarts(dto.getStarts());
+        player.setMinutesPlayed(dto.getMinutesPlayed());
+        player.setYellowCards(dto.getYellowCards());
+        player.setRedCards(dto.getRedCards());
+        player.setExpectedGoals(dto.getExpectedGoals());
+        player.setExpectedAssists(dto.getExpectedAssists());
+        player.setTeamName(dto.getTeamName());
+
         return playerRepository.save(player);
     }
 
-    public Player updatePlayer(Player updatedPlayer) {
+    public Player updatePlayer(PlayerUpdateDTO updatedPlayer) {
         Optional<Player> originalPlayer = playerRepository.findByPlayerName(updatedPlayer.getPlayerName());
 
         if (originalPlayer.isPresent()) {
@@ -39,19 +55,8 @@ public class PlayerService {
 
             playerToUpdate.setPlayerName(updatedPlayer.getPlayerName());
             playerToUpdate.setTeamName(updatedPlayer.getTeamName());
-            playerToUpdate.setPosition(updatedPlayer.getPosition());
             playerToUpdate.setNation(updatedPlayer.getNation());
             playerToUpdate.setAge(updatedPlayer.getAge());
-            playerToUpdate.setMatchesPlayed(updatedPlayer.getMatchesPlayed());
-            playerToUpdate.setStarts(updatedPlayer.getStarts());
-            playerToUpdate.setMinutesPlayed(updatedPlayer.getMinutesPlayed());
-            playerToUpdate.setGoals(updatedPlayer.getGoals());
-            playerToUpdate.setAssists(updatedPlayer.getAssists());
-            playerToUpdate.setPenalties(updatedPlayer.getPenalties());
-            playerToUpdate.setYellowCards(updatedPlayer.getYellowCards());
-            playerToUpdate.setRedCards(updatedPlayer.getRedCards());
-            playerToUpdate.setExpectedGoals(updatedPlayer.getExpectedGoals());
-            playerToUpdate.setExpectedAssists(updatedPlayer.getExpectedAssists());
 
             playerRepository.save(playerToUpdate);
 
@@ -61,13 +66,13 @@ public class PlayerService {
     }
 
     @Transactional
-    public String deletePlayer(String playerName) {
+    public Player deletePlayer(String playerName) {
         Player player = playerRepository.deleteByPlayerName(playerName);
 
         if(player == null) {
             return null;
         }
 
-        return playerName;
+        return player;
     }
 }

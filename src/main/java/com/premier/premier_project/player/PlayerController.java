@@ -1,7 +1,9 @@
 package com.premier.premier_project.player;
 
+import com.premier.premier_project.player.DTO.PlayerCreateDTO;
+import com.premier.premier_project.player.DTO.PlayerDTO;
+import com.premier.premier_project.player.DTO.PlayerUpdateDTO;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,41 +22,43 @@ public class PlayerController {
 
 
     @GetMapping
-    public List<Player> GetPlayer(@RequestParam(required = false) String team,
-                          @RequestParam(required = false) String name,
-                          @RequestParam(required = false) String position,
-                          @RequestParam(required = false) String nation) {
-        return playerService.searchPlayer(team, name, position, nation);
+    public List<PlayerDTO> GetPlayer(@RequestParam(required = false) String team,
+                                     @RequestParam(required = false) String name,
+                                     @RequestParam(required = false) String position,
+                                     @RequestParam(required = false) String nation) {
+        return playerService.searchPlayer(team, name, position, nation).stream().map(PlayerDTO::toDTO).toList();
     }
 
     @PostMapping
-    public ResponseEntity<Player> addPlayer(@RequestBody Player player) {
-        Player createdPlayer = playerService.addPlayer(player);
+    public ResponseEntity<PlayerDTO> addPlayer(@RequestBody PlayerCreateDTO player) {
+        PlayerDTO createdPlayer = PlayerDTO.toDTO(playerService.addPlayer(player));
 
         return new ResponseEntity<>(createdPlayer, HttpStatus.CREATED);
     }
 
     @PutMapping
-    public  ResponseEntity<Player> updatePlayer(@RequestBody Player updatedPlayer) {
+    public  ResponseEntity<PlayerDTO> updatePlayer(@RequestBody PlayerUpdateDTO updatedPlayer) {
         Player newUpdatedPlayer = playerService.updatePlayer(updatedPlayer);
 
         if(newUpdatedPlayer == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
 
-        return new ResponseEntity<>(newUpdatedPlayer, HttpStatus.OK);
+        PlayerDTO responsePlayer = PlayerDTO.toDTO(newUpdatedPlayer);
+
+        return new ResponseEntity<>(responsePlayer, HttpStatus.OK);
     }
 
     @DeleteMapping("/{playerName}")
-    public  ResponseEntity<String> removePlayer(@PathVariable String playerName) {
-        String player = playerService.deletePlayer(playerName);
+    public  ResponseEntity<PlayerDTO> removePlayer(@PathVariable String playerName) {
+        Player playerDeleted = playerService.deletePlayer(playerName);
 
-        System.out.println(player);
-
-        if(player == null) {
+        if(playerDeleted == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
 
-        return new ResponseEntity<>(player, HttpStatus.OK);
+        PlayerDTO responsePlayer = PlayerDTO.toDTO(playerDeleted);
+
+        return new ResponseEntity<>(responsePlayer, HttpStatus.OK);
     }
 }
